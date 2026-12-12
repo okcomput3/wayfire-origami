@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!-- Copyright (C) 2026 Andrew Pliatsikas <futurebytestore@gmail.com> -->
+<!-- Swan 3D and Wayfire port contributions, 2026-12-12 -->
+<wayfire>
+  <plugin name="airplane3d">
+    <_short>Airplane 3D</_short>
+    <_long>Choose airplane3d or swan3d for each Animate action.</_long>
+    <category>Effects</category>
+    <option name="duration" type="animation">
+      <_short>Total duration</_short>
+      <_long>Time for the folds, bank and flight combined.</_long>
+      <default>1500ms linear</default>
+    </option>
+    <option name="path_length" type="double">
+      <_short>Flight path length</_short>
+      <_long>Length of the curved flight path in half turns.</_long>
+      <default>1.0</default>
+      <min>0.1</min><max>4.0</max><precision>0.1</precision>
+    </option>
+    <option name="fly_to_taskbar" type="bool">
+      <_short>Fly to taskbar</_short>
+      <_long>Aim at the minimize target provided by the panel, when available.</_long>
+      <default>true</default>
+    </option>
+    <option name="swan_open_duration" type="animation">
+      <_short>Swan opening duration</_short>
+      <_long>Swim into view and unfold into the new window.</_long>
+      <default>1800ms linear</default>
+    </option>
+    <option name="swan_duration" type="animation">
+      <_short>Swan close and minimise duration</_short>
+      <_long>Fold, settle above the panel, swim and exit.</_long>
+      <default>6400ms linear</default>
+    </option>
+  </plugin>
+</wayfire>
