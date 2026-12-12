@@ -1,0 +1,53 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 Andrew Pliatsikas <futurebytestore@gmail.com>
+# Swan 3D and Wayfire port contributions, 2026-12-12
+set -euo pipefail
+prefix=/way/wayfire
+base=$(cd -- "$(dirname -- "$0")" && pwd -P)
+lib=$prefix/lib/x86_64-linux-gnu
+if [[ -f "$base/build/libairplane3d.so" ]]; then
+    resources=$base
+    plugins=$base/build:$lib/wayfire
+else
+    resources=$prefix/libexec/airplane3d
+    plugins=$lib/wayfire
+fi
+export LD_LIBRARY_PATH="$lib:$prefix/lib:/way/deps/lib/x86_64-linux-gnu:/way/deps/lib"
+export PATH="$prefix/bin:/way/deps/bin:/usr/local/bin:/usr/bin:/bin:$HOME/.local/bin"
+export XDG_DATA_DIRS="$prefix/share:/way/deps/share:/usr/local/share:/usr/share"
+export WAYFIRE_PLUGIN_PATH="$plugins"
+export WAYFIRE_PLUGIN_XML_PATH="$resources/metadata"
+unset WAYFIRE_CONFIG_FILE MINI_COMPIZ COMPIZ_PLUGINS
+case "${1:-}" in
+    --demo)
+        if [[ -z "${WAYLAND_DISPLAY:-}" && -z "${DISPLAY:-}" ]]; then
+            echo "Run the nested demo from a Wayland or X11 desktop." >&2
+            exit 1
+        fi
+        if [[ ! -x /usr/bin/foot ]]; then
+            echo "The demo needs /usr/bin/foot." >&2
+            exit 1
+        fi
+        if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+            export WLR_BACKENDS=wayland WLR_WL_OUTPUTS=1
+        else
+            export WLR_BACKENDS=x11 WLR_X11_OUTPUTS=1
+        fi
+        echo 'Super+Enter opens a terminal. Alt+F4 closes it. Ctrl+Alt+Backspace exits the demo.'
+        cfg=$resources/demo.ini
+        ;;
+    --version) exec "$prefix/bin/wayfire" --version ;;
+    ""|--swan)
+        config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
+        cfg=$config_home/wayfire-airplane3d.ini
+        if [[ "${1:-}" == --swan ]]; then cfg=$config_home/wayfire-swan3d.ini; fi
+        if [[ ! -e "$cfg" ]]; then
+            (umask 077
+             /usr/bin/python3 "$resources/profile.py" "$config_home/wayfire.ini" "$cfg" \
+                "$lib/wayfire" "${XDG_DATA_HOME:-"$HOME/.local/share"}/wayfire/plugins")
+        fi
+        ;;
+    *) echo 'Usage: wayfire-airplane3d [--demo | --swan | --version]' >&2; exit 2 ;;
+esac
+exec "$prefix/bin/wayfire" -c "$cfg"
